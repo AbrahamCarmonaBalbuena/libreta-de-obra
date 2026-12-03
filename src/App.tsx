@@ -117,6 +117,18 @@ function App() {
       alert("Hubo un error al guardar en la nube.");
     }
   };
+    const eliminarGasto = async (id: string | number) => {
+      if(window.confirm("¿Seguro que quieres eliminar este gasto? El presupuesto se reajustará.")) {
+        // 1. Lo eliminamos de la vista inmediatamente
+        const nuevoHistorial = historialGastos.filter(g => g.id !== id);
+        setHistorialGastos(nuevoHistorial);
+        
+        // 2. Lo eliminamos de la base de datos (solo si es un ID de Supabase, no el Date.now local)
+        if (typeof id === 'string' && id.includes('-')) {
+          await supabase.from('gastos').delete().eq('id', id);
+          }
+        } 
+    };
 
   const cerrarSesion = async () => {
     if(window.confirm("¿Seguro que quieres cerrar sesión?")) {
@@ -187,6 +199,7 @@ function App() {
             gastado={totalGastado} 
             historial={historialGastos}
             alRegistrarClick={() => setPantallaActual('registrar')} 
+            alEliminarGasto={eliminarGasto}
           />
         </>
       )}
