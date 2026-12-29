@@ -33,7 +33,12 @@ export default function MisObras({ alSeleccionarObra, alCrearNueva }: MisObrasPr
   }, []);
 
   const cambiarEstado = async (id: string, nuevoEstado: string) => {
-    const { error } = await supabase.from('proyectos').update({ estado: nuevoEstado }).eq('id', id);
+      if (nuevoEstado === 'terminado') {
+    const confirmar = window.confirm(
+      '¿Marcar esta obra como terminada? Podrás volver a activarla si lo necesitas.');
+    if (!confirmar) return;
+  }
+    const { error } = await supabase.from('proyectos').update({ estado: nuevoEstado }).eq('id', id);    
     if (!error) cargarProyectos(); // Recargamos la lista si todo sale bien
   };
 
@@ -63,7 +68,7 @@ export default function MisObras({ alSeleccionarObra, alCrearNueva }: MisObrasPr
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
           {proyectos.map((proyecto) => (
-            <div key={proyecto.id} style={{ backgroundColor: '#222', padding: '20px', borderRadius: '8px', borderLeft: proyecto.estado === 'activo' ? '4px solid #4caf50' : proyecto.estado === 'pendiente' ? '4px solid #ff9800' : '4px solid #f44336' }}>
+            <div key={proyecto.id} style={{ backgroundColor: '#222', padding: '20px', borderRadius: '8px', borderLeft: proyecto.estado === 'activo' ? '4px solid #4caf50' : proyecto.estado === 'pausado' ? '4px solid #ff9800' : '4px solid #f44336' }}>
               
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
                 <div onClick={() => alSeleccionarObra(proyecto)} style={{ cursor: 'pointer', flex: 1 }}>
@@ -81,7 +86,7 @@ export default function MisObras({ alSeleccionarObra, alCrearNueva }: MisObrasPr
               {/* Selector de Estado */}
               <div style={{ display: 'flex', gap: '5px', marginTop: '10px' }}>
                 <button onClick={() => cambiarEstado(proyecto.id, 'activo')} style={{ flex: 1, padding: '5px', fontSize: '12px', backgroundColor: proyecto.estado === 'activo' ? '#4caf50' : '#333', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Activo</button>
-                <button onClick={() => cambiarEstado(proyecto.id, 'pendiente')} style={{ flex: 1, padding: '5px', fontSize: '12px', backgroundColor: proyecto.estado === 'pendiente' ? '#ff9800' : '#333', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Pendiente</button>
+                <button onClick={() => cambiarEstado(proyecto.id, 'pausado')} style={{ flex: 1, padding: '5px', fontSize: '12px', backgroundColor: proyecto.estado === 'pausado' ? '#ff9800' : '#333', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Pausado</button>
                 <button onClick={() => cambiarEstado(proyecto.id, 'terminado')} style={{ flex: 1, padding: '5px', fontSize: '12px', backgroundColor: proyecto.estado === 'terminado' ? '#f44336' : '#333', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Terminado</button>
               </div>
 
