@@ -10,6 +10,7 @@ lerna-debug.log*
 .env
 .env.local
 .env.*.local
+dev-dist
 
 node_modules
 dist
